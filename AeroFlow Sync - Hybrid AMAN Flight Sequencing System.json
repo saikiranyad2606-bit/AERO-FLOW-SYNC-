@@ -1,0 +1,398 @@
+{
+  "name": "AeroFlow Sync - Hybrid AMAN Flight Sequencing System",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "a76393d5-b230-4163-a53a-3b9d9e190c25",
+      "name": "Every 15 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        256,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ======================================\n// GENERATE FLIGHTS - BUSY REGIONAL\n// Runs every 5 minutes\n// ======================================\n\nconst runway_capacity = 22;\nconst flights = [];\n\nconst numFlights = Math.floor(Math.random() * 5) + 6;\n\n// Aircraft mix realistic\nconst aircraftTypes = [\n  { type: \"A320\", weight: \"M\" },\n  { type: \"B737\", weight: \"M\" },\n  { type: \"ATR72\", weight: \"L\" },\n  { type: \"A321\", weight: \"M\" },\n  { type: \"B777\", weight: \"H\" }\n];\n\nfor (let i = 0; i < numFlights; i++) {\n\n  const aircraft =\n    aircraftTypes[Math.floor(Math.random() * aircraftTypes.length)];\n\n  const eta_minutes =\n    20 + (i * 5) + Math.floor(Math.random() * 3);\n\n  flights.push({\n    flight_id: \"FL\" + Math.floor(Math.random() * 9000),\n    eta_minutes,\n    aircraft_type: aircraft.type,\n    weight_class: aircraft.weight,\n    fuel_remaining_percent:\n      Math.floor(Math.random() * 40) + 50,\n    emergency_status: Math.random() < 0.01,\n    timestamp: new Date().toISOString()\n  });\n}\n\nreturn [{\n  json: {\n    flights,\n    runway_capacity\n  }\n}];"
+      },
+      "id": "6b8266dc-b3b9-4360-b21f-95a5e0a4c807",
+      "name": "Generate Flight Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ======================================\n// PREPARE FLIGHT LOG FOR GOOGLE SHEETS\n// ======================================\n\nconst flight = $json;\n\nreturn {\n  flight_id: flight.flight_id || \"\",\n  eta: flight.eta || \"\",\n  eta_minutes: flight.eta_minutes || 0,\n  aircraft_type: flight.aircraft_type || \"\",\n  weight_class: flight.weight_class || \"\",\n  priority: flight.priority || \"\",\n  status: flight.status || \"\",\n  delay_min: flight.delay_min || 0,\n  holding_min: flight.holding_min || 0,\n  fuel_burn_kg: flight.fuel_burn_kg || 0,\n  assigned_landing_time: flight.assigned_landing_time || \"\",\n  timestamp: flight.timestamp || new Date().toISOString()\n};"
+      },
+      "id": "e813f689-4367-475f-9d57-d9c9faf1bf10",
+      "name": "Prepare Flight Log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        928,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1TyubCY9cuJJDT80Fgzj0Zu3RZw_BmK9G9hllNAkq7zg",
+          "mode": "list",
+          "cachedResultName": "Live flight log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TyubCY9cuJJDT80Fgzj0Zu3RZw_BmK9G9hllNAkq7zg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1249994589,
+          "mode": "list",
+          "cachedResultName": "Sheet3",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1TyubCY9cuJJDT80Fgzj0Zu3RZw_BmK9G9hllNAkq7zg/edit#gid=1249994589"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "flight_id",
+              "displayName": "flight_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "eta",
+              "displayName": "eta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "eta_minutes",
+              "displayName": "eta_minutes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "aircraft_type",
+              "displayName": "aircraft_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "delay_min",
+              "displayName": "delay_min",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "holding_min",
+              "displayName": "holding_min",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fuel_burn_kg",
+              "displayName": "fuel_burn_kg",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "assigned_landing_minutes",
+              "displayName": "assigned_landing_minutes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "135f7f20-c5e0-494e-9b2d-59587ecdb891",
+      "name": "Log to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1152,
+        304
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "i10ljwcvBGnnLU1A",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "4be1fc93-6aec-4af0-9d33-50237648e2d2",
+      "name": "Telegram Commands",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        528
+      ],
+      "webhookId": "a43ba3c4-f8be-4436-a7e2-cae91fa01e68",
+      "credentials": {
+        "telegramApi": {
+          "id": "40wXMQ8YFdreUPMD",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract command from Telegram message\nconst items = $input.all();\nconst results = [];\n\nfor (const item of items) {\n  const message = item.json.message;\n  const text = message?.text || '';\n  const chatId = message?.chat?.id || '';\n  \n  // Extract command (first word starting with /)\n  let command = '';\n  const cleanText = text.split('@')[0].trim();\n  const commandMatch = cleanText.match(/^\\/([a-zA-Z]+)/);\n  \n  if (commandMatch) {\n    command = commandMatch[1].toLowerCase(); // Extract command without /\n  }\n  \n  results.push({\n    json: {\n      command: command,\n      chatId: chatId,\n      originalText: text,\n      messageId: message?.message_id || '',\n      from: message?.from?.username || message?.from?.first_name || 'Unknown'\n    }\n  });\n}\n\nreturn results;"
+      },
+      "id": "92582ec3-e067-4456-a7ab-712fe179253e",
+      "name": "Command Extractor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ======================================\n// FINAL COMMAND ROUTER - EMERGENCY FIRST\n// ======================================\n\nconst msg = $input.first()?.json || {};\nconst command = (msg.command || \"\").replace(\"/\", \"\").trim();\nconst chatId = msg.chatId || \"\";\n\n// ---------- LOAD STATIC DATA ----------\nconst staticData = $getWorkflowStaticData(\"global\");\n\nconst analytics = staticData.latestAnalysis || {\n  flights: [],\n  cleared_count: 0,\n  holding_count: 0,\n  total_delay_minutes: 0,\n  total_holding_fuel_burn: 0,\n  runway_utilization: 0,\n  total_arrivals: 0,\n  runway_capacity: 22\n};\n\nlet text = \"\";\n\n// ---------- HELPER FUNCTIONS ----------\n\n// Risk icon based on delay\nfunction riskIcon(delay){\n  if(delay > 20) return \"🔴\";\n  if(delay > 10) return \"🟡\";\n  return \"🟢\";\n}\n\n// Congestion logic (holding ratio based)\nconst holdingRatio =\nanalytics.total_arrivals > 0\n  ? analytics.holding_count / analytics.total_arrivals\n  : 0;\n\nconst trafficStatus =\nholdingRatio > 0.5 || analytics.runway_utilization > 80\n  ? \"⚠️ Congested\"\n  : analytics.runway_utilization > 60\n  ? \"🟡 Moderate Load\"\n  : \"✅ Stable\";\n\n// ---------- COMMAND ROUTING ----------\n\nswitch(command){\n\n// ================= STATUS =================\ncase \"status\":\n\nconst avgDelay =\nanalytics.total_arrivals > 0\n  ? (analytics.total_delay_minutes / analytics.total_arrivals).toFixed(1)\n  : 0;\n\ntext =\n`🛬 AMAN Operational Status\n\nArrivals: ${analytics.total_arrivals}\nRunway Capacity: ${analytics.runway_capacity}/hr\nUtilization: ${analytics.runway_utilization}%\n\nTraffic: ${trafficStatus}\n\nAvg Delay: ${avgDelay} min\nHolding: ${analytics.holding_count}\nFuel Impact: ${analytics.total_holding_fuel_burn} kg`;\n\nbreak;\n\n\n// ================= SEQUENCE =================\ncase \"sequence\":\n\ntext = \"🧾 ARRIVAL STRIP BOARD\\n\\n\";\n\n// ⭐ Emergency first → then ETA\nconst sortedFlights =\n(analytics.flights || [])\n.sort((a,b)=>{\n\n  // 1️⃣ Emergency first\n  if(a.status === \"EMERGENCY\" && b.status !== \"EMERGENCY\") return -1;\n  if(b.status === \"EMERGENCY\" && a.status !== \"EMERGENCY\") return 1;\n\n  // 2️⃣ Then ETA\n  return a.eta_minutes - b.eta_minutes;\n})\n.slice(0,5);\n\nsortedFlights.forEach(f => {\n\n  const etaTime =\n    new Date(f.eta).toISOString().slice(11,16);\n\n  text +=\n`${riskIcon(f.delay_min)} ${f.flight_id} | ETA ${etaTime} | +${f.delay_min}m | ${f.status}\\n`;\n});\n\nif(!sortedFlights.length){\n  text += \"No arrival data available.\";\n}\n\nbreak;\n\n\n// ================= HOLDING =================\ncase \"holding\":\n\ntext = \"⏸️ Holding Aircraft\\n\\n\";\n\nconst holdingFlights =\n(analytics.flights || [])\n.filter(f=>f.status===\"HOLDING\");\n\nholdingFlights.forEach(f => {\n\n  const riskLevel =\n    f.delay_min > 20 ? \"HIGH\" :\n    f.delay_min > 10 ? \"MEDIUM\" :\n    \"LOW\";\n\n  text +=\n`${riskIcon(f.delay_min)} ${f.flight_id} | ${f.holding_min}m | ${f.fuel_burn_kg}kg | ${riskLevel}\\n`;\n});\n\nif(!holdingFlights.length){\n  text += \"No aircraft currently holding.\";\n}\n\nbreak;\n\n\n// ================= DELAY =================\ncase \"delay\":\n\ntext =\n`⏱️ Delay Analysis\n\nTotal Delay: ${analytics.total_delay_minutes} min\nDelayed Flights: ${analytics.holding_count}/${analytics.total_arrivals}`;\n\nbreak;\n\n\n// ================= FUEL =================\ncase \"fuelimpact\":\n\nconst avgFuel =\nanalytics.holding_count > 0\n  ? Math.round(analytics.total_holding_fuel_burn / analytics.holding_count)\n  : 0;\n\ntext =\n`⛽ Fuel Impact\n\nTotal Fuel: ${analytics.total_holding_fuel_burn} kg\nAverage per Holding: ${avgFuel} kg`;\n\nbreak;\n\n\n// ================= PREDICTION =================\ncase \"prediction\":\n\ntext =\n`🔮 Traffic Forecast\n\nRunway Utilization: ${analytics.runway_utilization}%\nHolding Ratio: ${(holdingRatio*100).toFixed(0)}%\n\nStatus: ${trafficStatus}`;\n\nbreak;\n\n\n// ================= HELP =================\ncase \"help\":\n\ntext =\n`📋 Commands Overview\n\n/status – Shows runway load, congestion and delay summary.\n/sequence – Displays top 5 aircraft (Emergency first).\n/holding – Lists aircraft currently holding with risk level.\n/delay – Provides delay statistics.\n/fuelimpact – Shows fuel burn impact.\n/prediction – Forecasts traffic pressure.\n/clear – Visually clears the chat display.\n/help – Displays this guide.`;\n\nbreak;\n\n\n// ================= CLEAR =================\ncase \"clear\":\n\ntext =\n`🧹 Chat Cleared\n\n━━━━━━━━━━━━━━━━━━━━\nAll previous operational messages are now separated.\nUse /help to continue.`;\n\nbreak;\n\n\n// ================= DEFAULT =================\ndefault:\ntext = \"❓ Unknown command. Use /help.\";\n}\n\n// ---------- RETURN ----------\nreturn [{\n  json: {\n    chatId,\n    text\n  }\n}];"
+      },
+      "id": "63975949-c05d-4730-ae0f-f862af7bfe8c",
+      "name": "Command Router",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {}
+      },
+      "id": "9916cf0a-1823-4330-b88b-757fc7dcbac0",
+      "name": "Send Response",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        976,
+        512
+      ],
+      "webhookId": "83cacedf-de55-4e84-808b-a8d937e743c2",
+      "credentials": {
+        "telegramApi": {
+          "id": "40wXMQ8YFdreUPMD",
+          "name": "Telegram account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ======================================\n// FINAL AMAN - CLEAN VERSION\n// ======================================\n\nconst input = $input.first()?.json || {};\nconst flights = input.flights || [];\nconst runwayCapacity = input.runway_capacity || 22;\n\nif (!flights.length) return [];\n\n// Remove duplicates\nconst seen = new Set();\nconst uniqueFlights = flights.filter(f => {\n  if (seen.has(f.flight_id)) return false;\n  seen.add(f.flight_id);\n  return true;\n});\n\n// Separation (Regional)\nconst SEPARATION = {\n  'H-H':3,'H-M':4,'H-L':4,\n  'M-H':3,'M-M':2,'M-L':3,\n  'L-H':3,'L-M':2,'L-L':2\n};\n\nconst now = new Date();\nlet landingTime = new Date(now.getTime() + 5 * 60000);\nlet prevWeight = null;\n\nconst output = [];\n\nfor (const f of uniqueFlights) {\n\n  let sep = 2;\n\n  if (prevWeight) {\n    sep = SEPARATION[`${prevWeight}-${f.weight_class}`] || 2;\n    landingTime =\n      new Date(landingTime.getTime() + sep * 60000);\n  }\n\n  const etaTime =\n    new Date(now.getTime() + f.eta_minutes * 60000);\n\n  const slot =\n    new Date(Math.max(landingTime, etaTime));\n\n  const rawDelay =\n    Math.max(0, Math.round((slot - etaTime) / 60000));\n\n  let delay = 0;\n  let status = \"CLEARED\";\n  let priority = \"Normal\";\n\n  if (f.emergency_status) {\n    status = \"EMERGENCY\";\n    priority = \"Emergency\";\n  }\n  else if (rawDelay > 0 && rawDelay <= 20) {\n    status = \"SPEED CONTROL\";\n  }\n  else if (rawDelay > 20) {\n    delay = Math.min(rawDelay, 35);\n    status = \"HOLDING\";\n  }\n\n  const burnRate =\n    f.weight_class === \"H\" ? 80 :\n    f.weight_class === \"M\" ? 50 : 30;\n\n  const fuelBurn = delay * burnRate;\n\n  output.push({\n    flight_id: f.flight_id,\n    eta: etaTime.toISOString(),\n    eta_minutes: f.eta_minutes,\n    aircraft_type: f.aircraft_type,\n    weight_class: f.weight_class,\n    priority,\n    status,\n    delay_min: delay,\n    holding_min: delay,\n    fuel_burn_kg: fuelBurn,\n    assigned_landing_time:\n      slot.toISOString().slice(11,16),\n    timestamp: new Date().toISOString()\n  });\n\n  landingTime = slot;\n  prevWeight = f.weight_class;\n}\n\n// Analytics\nconst cleared =\n  output.filter(f => f.status === \"CLEARED\").length;\n\nconst holding =\n  output.filter(f => f.status === \"HOLDING\").length;\n\nconst speedControl =\n  output.filter(f => f.status === \"SPEED CONTROL\").length;\n\nconst totalDelay =\n  output.reduce((s,f)=>s+f.delay_min,0);\n\nconst totalFuel =\n  output.reduce((s,f)=>s+f.fuel_burn_kg,0);\n\nconst utilization =\n  Math.min(100,\n    Math.round((output.length / runwayCapacity) * 100)\n  );\n\n// Store for Telegram\nconst staticData =\n  $getWorkflowStaticData(\"global\");\n\nstaticData.latestAnalysis = {\n  flights: output,\n  cleared_count: cleared,\n  holding_count: holding,\n  speed_control_count: speedControl,\n  total_delay_minutes: totalDelay,\n  total_holding_fuel_burn: totalFuel,\n  runway_utilization: utilization,\n  total_arrivals: output.length,\n  runway_capacity: runwayCapacity,\n  timestamp: new Date().toISOString()\n};\n\n// IMPORTANT: Return per-flight rows\nreturn output.map(f => ({ json: f }));"
+      },
+      "id": "f087255b-a17c-4756-a4ab-0ca305ee7725",
+      "name": "AMAN Sequencing Logic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        304
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every 15 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Generate Flight Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Flight Data": {
+      "main": [
+        [
+          {
+            "node": "AMAN Sequencing Logic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Flight Log": {
+      "main": [
+        [
+          {
+            "node": "Log to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Commands": {
+      "main": [
+        [
+          {
+            "node": "Command Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Command Extractor": {
+      "main": [
+        [
+          {
+            "node": "Command Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Command Router": {
+      "main": [
+        [
+          {
+            "node": "Send Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Response": {
+      "main": [
+        []
+      ]
+    },
+    "AMAN Sequencing Logic": {
+      "main": [
+        [
+          {
+            "node": "Prepare Flight Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "164f3cbf-9d40-416b-9bf1-f64460b6ff02",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "158e6aa4fcaf3f3b272eb6dffad499e7efce465f9dd2e7bdd5a57eab90d2cf48"
+  },
+  "id": "UpICBarMErI1WKNC",
+  "tags": []
+}
